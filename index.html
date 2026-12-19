@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#080b10">
+<title>حساسية ببجي — ضبط وتجارب</title>
+<meta name="description" content="أداة لضبط حساسية PUBG Mobile وتجربة إعدادات الجايرو وتسجيل النتائج.">
+<link rel="icon" href="icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon-180.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="حساسية">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="app">
+
+  <header class="topbar">
+    <div class="brand">
+      <svg class="logo" viewBox="0 0 32 32" aria-hidden="true">
+        <circle cx="16" cy="16" r="11" fill="none" stroke="#ff9f1a" stroke-width="2"/>
+        <circle cx="16" cy="16" r="2.6" fill="#ff9f1a"/>
+        <path d="M16 1.5v6M16 24.5v6M1.5 16h6M24.5 16h6" stroke="#37d0c0" stroke-width="2" stroke-linecap="round"/>
+      </svg>
+      <div class="brand-text">
+        <h1>حساسية ببجي</h1>
+        <p id="activeLabel">إعدادات حرة</p>
+      </div>
+    </div>
+    <button class="btn btn-accent btn-sm" id="btnSaveCurrent" type="button">حفظ</button>
+  </header>
+
+  <main id="main">
+
+    <section class="view" id="view-tune">
+      <div class="seg" id="catTabs" role="tablist" aria-label="نوع الحساسية"></div>
+      <p class="cat-hint" id="catHint"></p>
+      <div class="sliders" id="sliders"></div>
+      <div class="row pad">
+        <button class="btn btn-ghost btn-sm" id="btnResetCat" type="button">رجّع القسم ١٠٠</button>
+        <button class="btn btn-ghost btn-sm" id="btnCopyCat" type="button">انسخ القيم</button>
+      </div>
+      <p class="note">
+        كل رقم بيتحفظ على جهازك أول ما تغيّره. القيم الافتراضية ١٠٠ خط أساس محايد للتجربة،
+        ومش إعدادات محترفين ولا توصية من حد.
+      </p>
+    </section>
+
+    <section class="view" id="view-presets" hidden>
+      <div class="card">
+        <h2>الإعدادات الحالية</h2>
+        <p class="muted" id="currentSummary">—</p>
+        <form id="saveForm" class="row">
+          <input id="presetName" type="text" placeholder="اسم المجموعة، مثلاً: جايرو ٣x تجربة" maxlength="40" autocomplete="off" enterkeyhint="done">
+          <button class="btn btn-accent" type="submit">احفظ</button>
+        </form>
+      </div>
+
+      <h2 class="section-title">المحفوظة <span class="count" id="presetCount"></span></h2>
+      <div id="presetList" class="list"></div>
+
+      <div class="card">
+        <h2>نسخة احتياطية</h2>
+        <p class="muted">البيانات على الجهاز بس. لو مسحت التطبيق أو غيّرت الموبايل، صدّر ملف واستورده بعدين.</p>
+        <div class="row">
+          <button class="btn btn-ghost btn-sm" id="btnExport" type="button">صدّر ملف</button>
+          <label class="btn btn-ghost btn-sm" for="fileImport">استورد ملف</label>
+          <input id="fileImport" type="file" accept="application/json,.json" hidden>
+        </div>
+      </div>
+    </section>
+
+    <section class="view" id="view-compare" hidden>
+      <div class="compare-pickers">
+        <label class="pick">
+          <span>المجموعة أ</span>
+          <select id="cmpA"></select>
+        </label>
+        <label class="pick">
+          <span>المجموعة ب</span>
+          <select id="cmpB"></select>
+        </label>
+      </div>
+      <div class="compare-summary" id="cmpSummary">اختار مجموعتين.</div>
+      <label class="toggle"><input type="checkbox" id="cmpOnlyDiff"> الفروق بس</label>
+      <div id="cmpTable"></div>
+    </section>
+
+    <section class="view" id="view-log" hidden>
+      <form class="card log-form" id="logForm">
+        <h2>تجربة جديدة</h2>
+        <div class="grid2">
+          <label class="field">
+            <span>التاريخ</span>
+            <input type="date" id="logDate" dir="ltr">
+          </label>
+          <label class="field">
+            <span>المجموعة</span>
+            <select id="logPreset"></select>
+          </label>
+        </div>
+        <label class="field">
+          <span>جرّبت إيه؟</span>
+          <input type="text" id="logTest" placeholder="مثال: جايرو ٣x سبراي على ٥٠ متر" maxlength="120" required>
+        </label>
+        <label class="field">
+          <span>النتيجة</span>
+          <select id="logVerdict">
+            <option value="better">أحسن</option>
+            <option value="worse">أوحش</option>
+            <option value="same">مفيش فرق</option>
+            <option value="unsure">لسه بجرّب</option>
+          </select>
+        </label>
+        <label class="field">
+          <span>ملاحظة (اختياري)</span>
+          <input type="text" id="logNote" placeholder="حاجة لاحظتها، مثلاً: الكاميرا بتتعب" maxlength="160">
+        </label>
+        <button class="btn btn-accent" type="submit">ضيف للتجارب</button>
+      </form>
+
+      <details class="tips">
+        <summary>إزاي تجرّب صح</summary>
+        <ul>
+          <li>غيّر إعداد واحد في المرة. لو غيّرت اتنين، مش هتعرف مين السبب.</li>
+          <li>اختبر نفس الحاجة كل مرة: نفس المسافة، نفس السلاح، واقف ولا قاعد.</li>
+          <li>١٠ دقايق تمرين أو مباراة تدريب، وسجّل النتيجة على طول وإنت فاكر.</li>
+          <li>لو النتيجة «أحسن»، جرّبها تاني في سكوان تاني قبل ما تعتمدها. لو «أوحش»، ارجع للمجموعة اللي قبلها.</li>
+        </ul>
+      </details>
+
+      <h2 class="section-title">التجارب <span class="count" id="logCount"></span></h2>
+      <div id="logList" class="list"></div>
+    </section>
+
+  </main>
+
+  <nav class="tabbar" id="tabbar" aria-label="التنقل">
+    <button class="tab is-on" data-view="tune" type="button">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 12h4M12 12h8M4 17h12M20 17h0" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="16" cy="7" r="2" fill="currentColor"/><circle cx="10" cy="12" r="2" fill="currentColor"/><circle cx="18" cy="17" r="2" fill="currentColor"/></svg>
+      <span>ضبط</span>
+    </button>
+    <button class="tab" data-view="presets" type="button">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10a1 1 0 0 1 1 1v15l-6-4-6 4V5a1 1 0 0 1 1-1z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>
+      <span>محفوظات</span>
+    </button>
+    <button class="tab" data-view="compare" type="button">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4v16M8 20l-3-3M8 20l3-3M16 20V4M16 4l-3 3M16 4l3 3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <span>مقارنة</span>
+    </button>
+    <button class="tab" data-view="log" type="button">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h9l4 4v14H6z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M9 11h7M9 15h5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      <span>سجل</span>
+    </button>
+  </nav>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+</div>
+<script src="app.js"></script>
+</body>
+</html>
